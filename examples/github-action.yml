@@ -1,0 +1,25 @@
+name: Repository readiness audit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install oss-repo-auditor
+        run: python -m pip install git+https://github.com/AuGa7/oss-repo-auditor.git
+      - name: Audit repository
+        run: oss-repo-auditor . --strict --out audit-report.md
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oss-repo-audit-report
+          path: audit-report.md
